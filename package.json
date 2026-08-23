@@ -1,0 +1,21 @@
+{
+  "name": "cloudinary-media-rights-gate",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "cms",
+    "web",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:cms": "npm run develop --workspace=cms",
+    "dev:web": "npm run dev --workspace=web",
+    "build": "npm run build --workspace=cms && npm run build --workspace=web",
+    "lint": "npm run lint --workspace=web",
+    "test": "npm run test --workspaces --if-present",
+    "check": "npm run lint && npm run test && npm run build"
+  },
+  "engines": {
+    "node": ">=22 <=24"
+  }
+}

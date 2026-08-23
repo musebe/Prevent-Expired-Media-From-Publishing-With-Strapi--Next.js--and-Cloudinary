@@ -1,0 +1,14 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+node_modules/
+**/node_modules/
+**/.next/
+**/.strapi/
+**/dist/
+**/build/
+cms/.tmp/
+cms/.cache/
+cms/public/uploads/*
+!cms/public/uploads/.gitkeep
