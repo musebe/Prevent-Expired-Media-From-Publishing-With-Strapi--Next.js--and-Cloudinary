@@ -248,44 +248,14 @@ Prepare 16:9, 4:3, and 1:1 crops for the cover. Do not include credentials, admi
 
 **Review checks before publication:** Reconfirm Cloudinary plan wording and structured-metadata limits against the target product environment; validate internal Cloudinary Blog links; capture final screenshots without credentials; confirm whether the site will emit `TechArticle` and FAQ structured data.
 
-# Editorial reviewer message
+# Editorial and design review message
 
-Hey Cloudinary Editorial Team,
+Hi [@Melinda Pham](https://cloudinary.monday.com/users/42215299-melinda-pham), the “Prevent Expired Media From Publishing With Strapi, Next.js, and Cloudinary” article is ready for your review.
 
-The draft **Prevent Expired Media From Publishing With Strapi, Next.js, and Cloudinary** is ready for editorial and technical review.
+For the design team, the cover image should show a Strapi Publish action moving through a Cloudinary media-rights gate. It should visually communicate the CMS draft, Cloudinary structured metadata, the license-policy check, and the final allow-or-block result. Please highlight Cloudinary structured metadata, time-limited access control, and the real Strapi publishing decision. A clean editorial interface with an active license, an expired license, and one clearly blocked publication would fit the article well.
 
-The article answers one direct question: how a headless CMS can stop expired licensed media from publishing. It demonstrates the answer at Strapi's real server-side Publish boundary, reads current Cloudinary structured metadata, returns explainable fail-closed decisions, and applies the validated license interval to Cloudinary delivery.
+View the complete demo here: [Cloudinary Media Rights Gate](https://cloudinary-media-rights-gate.vercel.app/)
 
-Review links:
+GitHub repository: [Prevent Expired Media From Publishing With Strapi, Next.js, and Cloudinary](https://github.com/musebe/Prevent-Expired-Media-From-Publishing-With-Strapi--Next.js--and-Cloudinary)
 
-- [Article draft](./article.md)
-- [Live demo](https://cloudinary-media-rights-gate.vercel.app/)
-- [Project documentation](https://cloudinary-media-rights-gate.vercel.app/docs)
-- [GitHub repository](https://github.com/musebe/Prevent-Expired-Media-From-Publishing-With-Strapi--Next.js--and-Cloudinary)
-
-The original evidence is the seven-field rights schema, four Cloudinary-backed Strapi fixtures, the decision table, and 19 automated tests. Please pay particular attention to the wording around access-control plan requirements, the inclusive UTC expiration rule, and the distinction between a technical governance control and legal advice. The draft intentionally contains no deployment section.
-
-Current publication-gate score: **93/100**, with no blocking issue for review.
-
-# Design team message
-
-Hello Cloudinary Design Team,
-
-Please create a cover and supporting visuals for **Prevent Expired Media From Publishing With Strapi, Next.js, and Cloudinary**.
-
-The cover should make the enforcement point immediately understandable: a Strapi **Publish** action approaches a Cloudinary-backed media-rights gate. One path is green and labeled **Allowed: active license**; the other is red and labeled **Blocked: license expired**. Keep the focus on the product workflow, not an editorial brief or article metadata.
-
-Supporting visual priorities:
-
-1. A compact architecture flow from Strapi draft to Cloudinary metadata, policy decision, delivery access window, and publication.
-2. A Cloudinary metadata screenshot showing the seven `drm_*` fields.
-3. Side-by-side allowed and blocked decision states from the demo.
-4. A clean version of the four-row DRM policy decision table.
-
-Please prepare 16:9, 4:3, and 1:1 cover variants with strong mobile legibility. Avoid lock-and-key stock imagery as the main metaphor; the distinctive idea is a CMS Publish action being evaluated against asset-level dates, territories, and approvals. Do not show credentials, personal administrator data, private infrastructure, or unredacted internal identifiers.
-
-Reference links:
-
-- [Live demo](https://cloudinary-media-rights-gate.vercel.app/)
-- [Project documentation](https://cloudinary-media-rights-gate.vercel.app/docs)
-- [GitHub repository](https://github.com/musebe/Prevent-Expired-Media-From-Publishing-With-Strapi--Next.js--and-Cloudinary)
+Primary reader intent: Build and evaluate a server-side publishing gate that prevents expired, region-restricted, or unapproved Cloudinary media from going live in Strapi.
