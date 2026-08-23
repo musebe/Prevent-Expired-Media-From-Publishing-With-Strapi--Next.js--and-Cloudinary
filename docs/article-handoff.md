@@ -252,7 +252,7 @@ Prepare 16:9, 4:3, and 1:1 crops for the cover. Do not include credentials, admi
 
 Hi [@Melinda Pham](https://cloudinary.monday.com/users/42215299-melinda-pham), the “Prevent Expired Media From Publishing With Strapi, Next.js, and Cloudinary” article is ready for your review.
 
-For the design team, the cover image should show a Strapi Publish action moving through a Cloudinary media-rights gate. It should visually communicate the CMS draft, Cloudinary structured metadata, the license-policy check, and the final allow-or-block result. Please highlight Cloudinary structured metadata, time-limited access control, and the real Strapi publishing decision. A clean editorial interface with an active license, an expired license, and one clearly blocked publication would fit the article well.
+For the design team, show a Strapi editor trying to publish an image. Cloudinary checks the image license and returns one of two clear results: **Approved** or **Blocked because the license expired**. Keep the cover simple, with Strapi on the left, Cloudinary in the middle, and the publishing result on the right.
 
 View the complete demo here: [Cloudinary Media Rights Gate](https://cloudinary-media-rights-gate.vercel.app/)
 
