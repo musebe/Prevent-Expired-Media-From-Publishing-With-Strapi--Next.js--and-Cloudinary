@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+!cms/.env.production.example
 node_modules/
 **/node_modules/
 **/.next/

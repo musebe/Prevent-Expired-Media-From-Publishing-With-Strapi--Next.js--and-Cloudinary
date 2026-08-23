@@ -217,6 +217,19 @@ The policy allows publication only when every required rule passes.
 - Time-based delivery controls reduce post-expiration exposure, but a previously downloaded file cannot be recalled.
 - This project demonstrates a technical governance control. It is not legal advice and does not replace contract review, identity and role permissions, audit retention, or a complete digital rights management program.
 
+## Deploy Strapi to Railway
+
+The repository includes `railway.json` so Railway builds the shared rights-policy package before Strapi, starts only the CMS workspace, and checks `/_health` before marking a deployment healthy.
+
+1. Create a Railway project and add a PostgreSQL service.
+2. Add this GitHub repository as a service and keep its root directory at `/` because the CMS imports `packages/rights-policy`.
+3. Generate a public domain for the Strapi service.
+4. Add the production values from `cms/.env.production.example` to Railway. Set `DATABASE_URL` to the PostgreSQL reference variable and `PUBLIC_URL` to the generated HTTPS origin.
+5. Add the Cloudinary variables and new production-only Strapi secrets. Do not reuse development secrets.
+6. Deploy, then verify `https://your-domain/_health` returns HTTP 204 before opening `https://your-domain/admin`.
+
+Cloudinary remains the media store, so the Strapi service does not require a persistent uploads volume. PostgreSQL is required for durable CMS records; the local SQLite database is not deployed.
+
 ## Troubleshooting
 
 ### Strapi admin cannot be reached
