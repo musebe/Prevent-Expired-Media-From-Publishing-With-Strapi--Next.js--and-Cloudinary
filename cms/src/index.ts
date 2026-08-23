@@ -1,4 +1,6 @@
-// import type { Core } from '@strapi/strapi';
+import type { Core } from '@strapi/strapi';
+
+import { registerArticlePublishGate } from './rights/register-publish-gate';
 
 export default {
   /**
@@ -7,7 +9,9 @@ export default {
    *
    * This gives you an opportunity to extend code.
    */
-  register(/* { strapi }: { strapi: Core.Strapi } */) {},
+  register({ strapi }: { strapi: Core.Strapi }) {
+    registerArticlePublishGate(strapi);
+  },
 
   /**
    * An asynchronous bootstrap function that runs before
