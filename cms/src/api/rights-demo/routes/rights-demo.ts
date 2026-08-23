@@ -8,5 +8,13 @@ export default {
         auth: false,
       },
     },
+    {
+      method: 'POST',
+      path: '/rights-demo/seed',
+      handler: 'rights-demo.seed',
+      config: {
+        auth: false,
+      },
+    },
   ],
 };

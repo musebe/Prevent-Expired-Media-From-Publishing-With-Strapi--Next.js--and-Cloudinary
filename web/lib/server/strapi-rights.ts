@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { RightsDemoResponse } from "@/lib/rights-demo";
+import type { RightsDemoResponse, SeedRightsResponse } from "@/lib/rights-demo";
 
 const STRAPI_URL = (process.env.STRAPI_URL ?? "http://127.0.0.1:1337").replace(/\/$/, "");
 
@@ -34,4 +34,23 @@ export async function checkStrapiRights(input: {
   }
 
   return response.json() as Promise<RightsDemoResponse>;
+}
+
+export async function seedStrapiRightsDrafts(): Promise<SeedRightsResponse> {
+  const response = await fetch(`${STRAPI_URL}/api/rights-demo/seed`, {
+    method: "POST",
+    cache: "no-store",
+    signal: AbortSignal.timeout(45_000),
+  });
+
+  if (!response.ok) {
+    throw new RightsServiceError(
+      response.status === 403
+        ? "Test-data loading is available only in local development."
+        : "The CMS test drafts could not be loaded.",
+      response.status,
+    );
+  }
+
+  return response.json() as Promise<SeedRightsResponse>;
 }

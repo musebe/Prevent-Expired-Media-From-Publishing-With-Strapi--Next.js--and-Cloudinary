@@ -20,7 +20,7 @@ export type CloudinaryAccessWindow = {
 
 let configured = false;
 
-function configureCloudinary() {
+export function configureCloudinary() {
   if (configured) return;
 
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME;

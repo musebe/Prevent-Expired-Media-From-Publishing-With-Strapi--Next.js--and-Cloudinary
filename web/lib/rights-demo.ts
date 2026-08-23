@@ -35,3 +35,16 @@ export type RightsDemoResponse = {
   }>;
   scenario: "current" | "expired";
 };
+
+export type SeededDraft = {
+  documentId: string;
+  title: string;
+  targetRegion: string;
+  expected: "allow" | "block";
+  expectedReason: string;
+};
+
+export type SeedRightsResponse = {
+  drafts: SeededDraft[];
+  created: number;
+};

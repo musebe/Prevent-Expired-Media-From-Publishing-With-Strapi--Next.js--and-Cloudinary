@@ -6,6 +6,7 @@ import {
 import { errors } from '@strapi/utils';
 
 import { readCloudinaryRightsAsset } from '../../../rights/cloudinary-assets';
+import { seedRightsTestDrafts } from '../../../rights/test-data';
 
 const DEMO_PUBLIC_ID =
   process.env.DEMO_CLOUDINARY_PUBLIC_ID ?? 'media-rights-gate/licensed-campaign';
@@ -119,6 +120,20 @@ export default {
       throw new errors.ApplicationError(
         'The rights record could not be verified. Publishing remains blocked.',
       );
+    }
+  },
+
+  async seed(ctx: DemoContext) {
+    if (process.env.NODE_ENV !== 'development') {
+      throw new errors.ForbiddenError('CMS test-data loading is available only in local development.');
+    }
+
+    try {
+      const drafts = await seedRightsTestDrafts(strapi);
+      ctx.body = { drafts, created: drafts.length };
+    } catch (error) {
+      strapi.log.error('[rights-demo] Test-data loading failed', error);
+      throw new errors.ApplicationError('The CMS test drafts could not be loaded.');
     }
   },
 };

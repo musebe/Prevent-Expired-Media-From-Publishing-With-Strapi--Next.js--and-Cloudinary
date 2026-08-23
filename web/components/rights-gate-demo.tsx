@@ -7,6 +7,8 @@ import {
   Check,
   CircleAlert,
   Cloud,
+  DatabaseZap,
+  ExternalLink,
   FileCheck2,
   Globe2,
   LoaderCircle,
@@ -35,7 +37,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { RightsDemoResponse } from "@/lib/rights-demo";
+import type { RightsDemoResponse, SeedRightsResponse } from "@/lib/rights-demo";
 
 const regions = [
   ["ke", "Kenya"],
@@ -56,15 +58,20 @@ type Scenario = "current" | "expired";
 export function RightsGateDemo({
   initialData = null,
   initialError = null,
+  adminUrl = null,
 }: {
   initialData?: RightsDemoResponse | null;
   initialError?: string | null;
+  adminUrl?: string | null;
 }) {
   const [region, setRegion] = useState("ke");
   const [scenario, setScenario] = useState<Scenario>("current");
   const [data, setData] = useState<RightsDemoResponse | null>(initialData);
   const [error, setError] = useState<string | null>(initialError);
   const [loading, setLoading] = useState(false);
+  const [seedResult, setSeedResult] = useState<SeedRightsResponse | null>(null);
+  const [seedError, setSeedError] = useState<string | null>(null);
+  const [seedLoading, setSeedLoading] = useState(false);
 
   const runCheck = useCallback(async (nextRegion: string, nextScenario: Scenario) => {
     setLoading(true);
@@ -94,6 +101,23 @@ export function RightsGateDemo({
   );
   const isAllowed = data?.result.decision === "allow";
 
+  async function loadTestDrafts() {
+    setSeedLoading(true);
+    setSeedError(null);
+
+    try {
+      const response = await fetch("/api/rights/seed", { method: "POST" });
+      const payload = await response.json() as SeedRightsResponse & { error?: string };
+      if (!response.ok) throw new Error(payload.error ?? "The CMS test drafts could not be loaded.");
+      setSeedResult(payload);
+    } catch (requestError) {
+      setSeedResult(null);
+      setSeedError(requestError instanceof Error ? requestError.message : "The CMS test drafts could not be loaded.");
+    } finally {
+      setSeedLoading(false);
+    }
+  }
+
   return (
     <main>
       <section className="border-b bg-[radial-gradient(circle_at_80%_0%,rgba(37,99,235,0.12),transparent_34%)]">
@@ -105,7 +129,7 @@ export function RightsGateDemo({
               </span>
               Media Rights Gate
             </div>
-            <Badge variant="outline" className="bg-white/70">Strapi + Cloudinary</Badge>
+            <Badge variant="outline" className="hidden bg-white/70 sm:inline-flex">Strapi + Cloudinary</Badge>
           </div>
 
           <div className="max-w-3xl">
@@ -226,6 +250,73 @@ export function RightsGateDemo({
           </Card>
         </div>
 
+        <Card className="mt-5">
+          <CardHeader className="border-b">
+            <CardTitle className="flex items-center gap-2">
+              <DatabaseZap aria-hidden="true" className="size-4 text-blue-600" />
+              Test the real Strapi publish button
+            </CardTitle>
+            <CardDescription>
+              Load four reusable drafts, then publish each one from Content Manager to verify the gate.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Button variant="outline" size="lg" className="h-10" onClick={() => void loadTestDrafts()} disabled={seedLoading}>
+                {seedLoading ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : <DatabaseZap aria-hidden="true" />}
+                {seedLoading ? "Loading Cloudinary test data…" : "Load 4 CMS test drafts"}
+              </Button>
+              {adminUrl ? (
+                <a
+                  href={adminUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-foreground px-3 text-sm font-medium text-background transition-colors hover:bg-foreground/80"
+                >
+                  Open Strapi articles <ExternalLink aria-hidden="true" className="size-3.5" />
+                </a>
+              ) : null}
+            </div>
+
+            <div className="mt-4" aria-live="polite">
+              {seedError ? (
+                <Alert variant="destructive">
+                  <CircleAlert aria-hidden="true" />
+                  <AlertTitle>Test data was not loaded</AlertTitle>
+                  <AlertDescription>{seedError}</AlertDescription>
+                </Alert>
+              ) : seedResult ? (
+                <div>
+                  <Alert className="border-blue-200 bg-blue-50 text-blue-950">
+                    <Check aria-hidden="true" />
+                    <AlertTitle>{seedResult.created} drafts are ready in Strapi</AlertTitle>
+                    <AlertDescription className="text-current/75">
+                      Open each draft and select Publish. Only the active-license control should succeed.
+                    </AlertDescription>
+                  </Alert>
+                  <div className="mt-3 grid gap-2 md:grid-cols-2">
+                    {seedResult.drafts.map((draft) => (
+                      <div key={draft.documentId} className="flex items-start justify-between gap-3 rounded-lg border p-3">
+                        <div>
+                          <p className="text-sm font-medium">{draft.title}</p>
+                          <p className="mt-1 text-xs text-muted-foreground">{draft.expectedReason} · {draft.targetRegion}</p>
+                        </div>
+                        <Badge className={draft.expected === "allow" ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-50" : "bg-red-50 text-red-700 hover:bg-red-50"}>
+                          {draft.expected}
+                        </Badge>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  This local-only action creates or refreshes the same drafts instead of producing duplicates.
+                </p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
         <div className="mt-10">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -243,7 +334,7 @@ export function RightsGateDemo({
             ) : null}
           </div>
 
-          <Card className="mt-5 py-0">
+          <Card className="mt-5 min-w-0 max-w-full py-0">
             <Table>
               <TableHeader>
                 <TableRow>
