@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import {
   CalendarClock,
@@ -129,7 +130,12 @@ export function RightsGateDemo({
               </span>
               Media Rights Gate
             </div>
-            <Badge variant="outline" className="hidden bg-white/70 sm:inline-flex">Strapi + Cloudinary</Badge>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" render={<Link href="/docs" />}>
+                Project docs
+              </Button>
+              <Badge variant="outline" className="hidden bg-white/70 sm:inline-flex">Strapi + Cloudinary</Badge>
+            </div>
           </div>
 
           <div className="max-w-3xl">
