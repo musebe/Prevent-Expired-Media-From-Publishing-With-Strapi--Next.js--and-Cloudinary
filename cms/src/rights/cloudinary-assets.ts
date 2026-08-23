@@ -9,6 +9,7 @@ export type CloudinaryRightsAsset = {
   assetId: string;
   publicId: string;
   resourceType: string;
+  previewUrl: string;
   metadata: Record<string, unknown>;
 };
 
@@ -63,6 +64,7 @@ export async function readCloudinaryRightsAsset(
     assetId: asset.asset_id,
     publicId: asset.public_id,
     resourceType: String(asset.resource_type ?? locator.resourceType),
+    previewUrl: String(asset.secure_url ?? ''),
     metadata: asRecord(asset.metadata),
   };
 }
