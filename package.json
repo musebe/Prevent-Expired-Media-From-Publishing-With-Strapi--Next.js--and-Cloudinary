@@ -8,6 +8,7 @@
     "packages/*"
   ],
   "scripts": {
+    "dev": "concurrently --kill-others --names CMS,WEB --prefix-colors magenta,cyan \"npm:dev:cms\" \"npm:dev:web\"",
     "dev:cms": "npm run develop --workspace=cms",
     "dev:web": "npm run dev --workspace=web",
     "build": "npm run build --workspace=@media-rights/rights-policy && npm run build --workspace=cms && npm run build --workspace=web",
@@ -21,5 +22,8 @@
   },
   "dependencies": {
     "cloudinary": "^2.8.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
   }
 }
