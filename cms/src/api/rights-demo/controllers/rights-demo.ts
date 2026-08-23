@@ -25,6 +25,10 @@ type DemoContext = {
   body?: unknown;
 };
 
+function isConfigured(value: string | undefined): boolean {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
 function hasReason(reasons: RightsPolicyReason[], codes: RightsPolicyReason['code'][]): boolean {
   return reasons.some(({ code }) => codes.includes(code));
 }
@@ -89,6 +93,23 @@ function readBody(body: unknown): { region: string; scenario: Scenario } {
 }
 
 export default {
+  async health(ctx: DemoContext) {
+    ctx.body = {
+      status: 'ok',
+      service: 'Cloudinary media rights gate',
+      environment: process.env.NODE_ENV ?? 'development',
+      timestamp: new Date().toISOString(),
+      dependencies: {
+        database: 'connected',
+        cloudinary: isConfigured(process.env.CLOUDINARY_CLOUD_NAME)
+          && isConfigured(process.env.CLOUDINARY_API_KEY)
+          && isConfigured(process.env.CLOUDINARY_API_SECRET)
+          ? 'configured'
+          : 'not_configured',
+      },
+    };
+  },
+
   async check(ctx: DemoContext) {
     const { region, scenario } = readBody(ctx.request.body);
     const evaluatedAt = scenario === 'expired'

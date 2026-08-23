@@ -1,6 +1,14 @@
 export default {
   routes: [
     {
+      method: 'GET',
+      path: '/health',
+      handler: 'rights-demo.health',
+      config: {
+        auth: false,
+      },
+    },
+    {
       method: 'POST',
       path: '/rights-demo/check',
       handler: 'rights-demo.check',

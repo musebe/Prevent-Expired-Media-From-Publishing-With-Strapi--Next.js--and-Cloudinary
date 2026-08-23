@@ -224,7 +224,7 @@ The repository includes dedicated `build:cms` and `start:cms` scripts so Railway
 The verified production deployment is available at:
 
 - Strapi admin: [https://strapi-production-a045.up.railway.app/admin](https://strapi-production-a045.up.railway.app/admin)
-- Health check: [https://strapi-production-a045.up.railway.app/_health](https://strapi-production-a045.up.railway.app/_health)
+- Readable health page: [https://strapi-production-a045.up.railway.app/api/health](https://strapi-production-a045.up.railway.app/api/health)
 
 It deploys automatically from the GitHub `main` branch, uses Railway PostgreSQL for CMS records, and keeps media in Cloudinary. The Railway domain targets port `1337`, matching the service's production `PORT` value.
 
@@ -238,7 +238,9 @@ It deploys automatically from the GitHub `main` branch, uses Railway PostgreSQL 
 
 Cloudinary remains the media store, so the Strapi service does not require a persistent uploads volume. PostgreSQL is required for durable CMS records; the local SQLite database is not deployed.
 
-The **Load 4 CMS test drafts** endpoint is intentionally disabled in production. Create production content through the Strapi admin or use an authenticated migration workflow instead of exposing the development fixture loader.
+The public **Load 4 CMS test drafts** endpoint is intentionally disabled in production. An operator can load the idempotent fixtures from a Railway shell with `npm run seed:cms`; this command is not exposed through the Content API.
+
+Strapi's built-in `/_health` endpoint is a machine probe and intentionally returns HTTP 204 with an empty body. Use `/api/health` when you want a readable JSON status response.
 
 ## Troubleshooting
 

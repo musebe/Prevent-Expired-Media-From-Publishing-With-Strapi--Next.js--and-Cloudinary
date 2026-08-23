@@ -14,6 +14,7 @@
     "dev:web": "npm run dev --workspace=web",
     "build:cms": "npm run build --workspace=@media-rights/rights-policy && npm run build --workspace=cms",
     "start:cms": "npm run start --workspace=cms",
+    "seed:cms": "npm run seed:rights-demo --workspace=cms",
     "build": "npm run build --workspace=@media-rights/rights-policy && npm run build --workspace=cms && npm run build --workspace=web",
     "cloudinary:setup": "npm run build --workspace=@media-rights/rights-policy && node --env-file-if-exists=cms/.env scripts/provision-cloudinary-metadata.mjs",
     "lint": "npm run lint --workspace=web",
