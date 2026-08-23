@@ -221,6 +221,13 @@ The policy allows publication only when every required rule passes.
 
 The repository includes dedicated `build:cms` and `start:cms` scripts so Railway can build the shared rights-policy package before Strapi and start only the CMS workspace.
 
+The verified production deployment is available at:
+
+- Strapi admin: [https://strapi-production-a045.up.railway.app/admin](https://strapi-production-a045.up.railway.app/admin)
+- Health check: [https://strapi-production-a045.up.railway.app/_health](https://strapi-production-a045.up.railway.app/_health)
+
+It deploys automatically from the GitHub `main` branch, uses Railway PostgreSQL for CMS records, and keeps media in Cloudinary. The Railway domain targets port `1337`, matching the service's production `PORT` value.
+
 1. Create a Railway project and add a PostgreSQL service.
 2. Add this GitHub repository as a service and keep its root directory at `/` because the CMS imports `packages/rights-policy`.
 3. Set the build command to `npm run build:cms`, the start command to `npm run start:cms`, and the healthcheck path to `/_health`.
@@ -230,6 +237,8 @@ The repository includes dedicated `build:cms` and `start:cms` scripts so Railway
 7. Deploy, then verify `https://your-domain/_health` returns HTTP 204 before opening `https://your-domain/admin`.
 
 Cloudinary remains the media store, so the Strapi service does not require a persistent uploads volume. PostgreSQL is required for durable CMS records; the local SQLite database is not deployed.
+
+The **Load 4 CMS test drafts** endpoint is intentionally disabled in production. Create production content through the Strapi admin or use an authenticated migration workflow instead of exposing the development fixture loader.
 
 ## Troubleshooting
 
