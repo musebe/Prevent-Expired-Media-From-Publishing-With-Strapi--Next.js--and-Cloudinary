@@ -213,7 +213,7 @@ The policy allows publication only when every required rule passes.
 - Cloudinary API credentials stay in Strapi and the setup script; the browser never receives them.
 - The publish middleware reads current Cloudinary metadata instead of trusting values submitted by the browser.
 - A Cloudinary or policy failure blocks publication rather than silently allowing it.
-- The local seed route is intentionally disabled outside development.
+- The fixture route creates data only in development; production can read only the four known test drafts.
 - Time-based delivery controls reduce post-expiration exposure, but a previously downloaded file cannot be recalled.
 - This project demonstrates a technical governance control. It is not legal advice and does not replace contract review, identity and role permissions, audit retention, or a complete digital rights management program.
 
@@ -238,7 +238,7 @@ It deploys automatically from the GitHub `main` branch, uses Railway PostgreSQL 
 
 Cloudinary remains the media store, so the Strapi service does not require a persistent uploads volume. PostgreSQL is required for durable CMS records; the local SQLite database is not deployed.
 
-The public **Load 4 CMS test drafts** endpoint is intentionally disabled in production. An operator can load the idempotent fixtures from a Railway shell with `npm run seed:cms`; this command is not exposed through the Content API.
+The public **Load 4 CMS test drafts** endpoint creates or refreshes fixtures only in local development. In production it performs a read-only lookup of the four known test slugs. An operator can provision the idempotent production fixtures from a Railway shell with `npm run seed:cms`.
 
 Strapi's built-in `/_health` endpoint is a machine probe and intentionally returns HTTP 204 with an empty body. Use `/api/health` when you want a readable JSON status response.
 

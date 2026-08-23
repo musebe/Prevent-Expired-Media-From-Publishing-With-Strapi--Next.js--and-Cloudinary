@@ -7,6 +7,7 @@ import {
   runMediaRightsGate,
   type RightsManagedArticle,
 } from '../src/rights/media-rights-gate';
+import { listRightsTestDrafts } from '../src/rights/test-data';
 
 const article: RightsManagedArticle = {
   documentId: 'article-1',
@@ -123,5 +124,34 @@ describe('runMediaRightsGate', () => {
         applyAccessWindow: vi.fn().mockRejectedValue(new Error('Cloudinary unavailable')),
       }),
     ).rejects.toThrow('Cloudinary unavailable');
+  });
+});
+
+describe('listRightsTestDrafts', () => {
+  it('returns only the known production fixtures in their documented order', async () => {
+    const findMany = vi.fn().mockResolvedValue([
+      {
+        documentId: 'pending-document',
+        slug: 'test-approval-pending-should-block',
+        title: '[Test] Approval pending — should block',
+      },
+      {
+        documentId: 'active-document',
+        slug: 'test-active-license-should-publish',
+        title: '[Test] Active license — should publish',
+      },
+    ]);
+    const strapi = {
+      documents: vi.fn(() => ({ findMany })),
+    };
+
+    await expect(listRightsTestDrafts(strapi as never)).resolves.toEqual([
+      expect.objectContaining({ documentId: 'active-document', expected: 'allow' }),
+      expect.objectContaining({ documentId: 'pending-document', expected: 'block' }),
+    ]);
+    expect(findMany).toHaveBeenCalledWith(expect.objectContaining({
+      status: 'draft',
+      fields: ['title', 'slug'],
+    }));
   });
 });

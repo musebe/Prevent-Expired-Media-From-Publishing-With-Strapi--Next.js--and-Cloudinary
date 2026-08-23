@@ -45,8 +45,8 @@ export async function seedStrapiRightsDrafts(): Promise<SeedRightsResponse> {
 
   if (!response.ok) {
     throw new RightsServiceError(
-      response.status === 403
-        ? "Test-data loading is available only in local development."
+      response.status === 404
+        ? "No CMS test drafts are available."
         : "The CMS test drafts could not be loaded.",
       response.status,
     );

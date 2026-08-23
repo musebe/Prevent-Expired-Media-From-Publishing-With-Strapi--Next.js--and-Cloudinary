@@ -6,7 +6,7 @@ import {
 import { errors } from '@strapi/utils';
 
 import { readCloudinaryRightsAsset } from '../../../rights/cloudinary-assets';
-import { seedRightsTestDrafts } from '../../../rights/test-data';
+import { listRightsTestDrafts, seedRightsTestDrafts } from '../../../rights/test-data';
 
 const DEMO_PUBLIC_ID =
   process.env.DEMO_CLOUDINARY_PUBLIC_ID ?? 'media-rights-gate/licensed-campaign';
@@ -145,14 +145,18 @@ export default {
   },
 
   async seed(ctx: DemoContext) {
-    if (process.env.NODE_ENV !== 'development') {
-      throw new errors.ForbiddenError('CMS test-data loading is available only in local development.');
-    }
-
     try {
-      const drafts = await seedRightsTestDrafts(strapi);
+      const drafts = process.env.NODE_ENV === 'development'
+        ? await seedRightsTestDrafts(strapi)
+        : await listRightsTestDrafts(strapi);
+
+      if (drafts.length === 0) {
+        throw new errors.NotFoundError('No CMS test drafts are available.');
+      }
+
       ctx.body = { drafts, created: drafts.length };
     } catch (error) {
+      if (error instanceof errors.NotFoundError) throw error;
       strapi.log.error('[rights-demo] Test-data loading failed', error);
       throw new errors.ApplicationError('The CMS test drafts could not be loaded.');
     }

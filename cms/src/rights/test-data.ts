@@ -32,6 +32,12 @@ export type SeededDraft = {
   expectedReason: string;
 };
 
+type StoredTestDraft = {
+  documentId: string;
+  slug?: string | null;
+  title?: string | null;
+};
+
 const testAssets: TestAssetSpec[] = [
   {
     key: 'allowed',
@@ -200,4 +206,32 @@ export async function seedRightsTestDrafts(strapi: Core.Strapi): Promise<SeededD
   }
 
   return results;
+}
+
+export async function listRightsTestDrafts(strapi: Core.Strapi): Promise<SeededDraft[]> {
+  const documents = await strapi.documents(ARTICLE_UID).findMany({
+    status: 'draft',
+    filters: {
+      slug: {
+        $in: testAssets.map(({ slug }) => slug),
+      },
+    },
+    fields: ['title', 'slug'],
+  }) as StoredTestDraft[];
+  const documentsBySlug = new Map(
+    documents.map((document) => [document.slug, document]),
+  );
+
+  return testAssets.flatMap((spec) => {
+    const document = documentsBySlug.get(spec.slug);
+    if (!document) return [];
+
+    return [{
+      documentId: document.documentId,
+      title: document.title ?? spec.title,
+      targetRegion: spec.targetRegion.toUpperCase(),
+      expected: spec.expected,
+      expectedReason: spec.expectedReason,
+    }];
+  });
 }

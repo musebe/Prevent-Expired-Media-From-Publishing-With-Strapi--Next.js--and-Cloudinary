@@ -310,7 +310,7 @@ export function RightsGateDemo({
                 </div>
               ) : (
                 <p className="text-sm text-muted-foreground">
-                  This local-only action creates or refreshes the same drafts instead of producing duplicates.
+                  Production loads the existing fixtures without changing CMS data. Local development creates or refreshes the same four drafts.
                 </p>
               )}
             </div>
