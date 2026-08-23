@@ -12,6 +12,11 @@ export type CloudinaryRightsAsset = {
   metadata: Record<string, unknown>;
 };
 
+export type CloudinaryAccessWindow = {
+  startsAt: string;
+  endsAt: string;
+};
+
 let configured = false;
 
 function configureCloudinary() {
@@ -60,4 +65,24 @@ export async function readCloudinaryRightsAsset(
     resourceType: String(asset.resource_type ?? locator.resourceType),
     metadata: asRecord(asset.metadata),
   };
+}
+
+export async function applyCloudinaryAccessWindow(
+  locator: CloudinaryLocator,
+  window: CloudinaryAccessWindow,
+): Promise<void> {
+  configureCloudinary();
+
+  await cloudinary.uploader.explicit(locator.publicId, {
+    resource_type: locator.resourceType,
+    type: 'upload',
+    access_control: [
+      { access_type: 'token' },
+      {
+        access_type: 'anonymous',
+        start: window.startsAt,
+        end: window.endsAt,
+      },
+    ],
+  });
 }

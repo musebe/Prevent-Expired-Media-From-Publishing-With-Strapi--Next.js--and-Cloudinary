@@ -32,6 +32,7 @@ describe("evaluateRightsPolicy", () => {
       decision: "allow",
       targetRegion: "KE",
       reasons: [],
+      licenseValidFrom: "2026-08-01T00:00:00.000Z",
       licenseValidUntil: "2026-08-31T00:00:00.000Z",
     });
   });

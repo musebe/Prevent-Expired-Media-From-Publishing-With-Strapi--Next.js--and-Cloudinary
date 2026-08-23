@@ -41,6 +41,7 @@ export type RightsPolicyResult = {
   policyVersion: string;
   evaluatedOn: string;
   targetRegion: string;
+  licenseValidFrom: string | null;
   licenseValidUntil: string | null;
   reasons: RightsPolicyReason[];
 };
@@ -183,6 +184,7 @@ export function evaluateRightsPolicy(
     policyVersion: POLICY_VERSION,
     evaluatedOn,
     targetRegion: targetRegion.toUpperCase(),
+    licenseValidFrom: validStart ? `${metadata.licenseStart!}T00:00:00.000Z` : null,
     licenseValidUntil: validExpiration ? dayAfter(metadata.licenseExpiration!) : null,
     reasons,
   };

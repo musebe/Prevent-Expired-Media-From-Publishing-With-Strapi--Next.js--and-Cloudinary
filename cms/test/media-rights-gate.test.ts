@@ -68,17 +68,26 @@ describe('getCloudinaryLocator', () => {
 describe('runMediaRightsGate', () => {
   it('allows a valid asset and returns an auditable asset ID', async () => {
     const readAsset = vi.fn().mockResolvedValue(asset(validMetadata));
+    const applyAccessWindow = vi.fn().mockResolvedValue(undefined);
     await expect(
       runMediaRightsGate({
         article,
         evaluatedAt: new Date('2026-08-23T12:00:00.000Z'),
         readAsset,
+        applyAccessWindow,
       }),
     ).resolves.toMatchObject({
       assetId: 'immutable-asset-id',
       result: { decision: 'allow' },
     });
     expect(readAsset).toHaveBeenCalledOnce();
+    expect(applyAccessWindow).toHaveBeenCalledWith(
+      { publicId: 'media-rights-gate/demo', resourceType: 'image' },
+      {
+        startsAt: '2026-08-01T00:00:00.000Z',
+        endsAt: '2026-08-31T00:00:00.000Z',
+      },
+    );
   });
 
   it('blocks expired media before publication', async () => {
@@ -87,6 +96,7 @@ describe('runMediaRightsGate', () => {
         article,
         evaluatedAt: new Date('2026-09-01T12:00:00.000Z'),
         readAsset: vi.fn().mockResolvedValue(asset(validMetadata)),
+        applyAccessWindow: vi.fn(),
       }),
     ).rejects.toMatchObject({
       code: 'MEDIA_RIGHTS_BLOCKED',
@@ -99,7 +109,19 @@ describe('runMediaRightsGate', () => {
       runMediaRightsGate({
         article: { ...article, hero: null },
         readAsset: vi.fn(),
+        applyAccessWindow: vi.fn(),
       }),
     ).rejects.toMatchObject({ code: 'MISSING_HERO_MEDIA' });
+  });
+
+  it('fails closed when Cloudinary cannot enforce the access window', async () => {
+    await expect(
+      runMediaRightsGate({
+        article,
+        evaluatedAt: new Date('2026-08-23T12:00:00.000Z'),
+        readAsset: vi.fn().mockResolvedValue(asset(validMetadata)),
+        applyAccessWindow: vi.fn().mockRejectedValue(new Error('Cloudinary unavailable')),
+      }),
+    ).rejects.toThrow('Cloudinary unavailable');
   });
 });

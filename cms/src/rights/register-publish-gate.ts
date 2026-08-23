@@ -1,7 +1,10 @@
 import type { Core } from '@strapi/strapi';
 import { errors } from '@strapi/utils';
 
-import { readCloudinaryRightsAsset } from './cloudinary-assets';
+import {
+  applyCloudinaryAccessWindow,
+  readCloudinaryRightsAsset,
+} from './cloudinary-assets';
 import {
   isPublishOperation,
   MediaRightsGateError,
@@ -63,6 +66,7 @@ export function registerArticlePublishGate(strapi: Core.Strapi) {
       const audit = await runMediaRightsGate({
         article,
         readAsset: readCloudinaryRightsAsset,
+        applyAccessWindow: applyCloudinaryAccessWindow,
       });
 
       strapi.log.info(

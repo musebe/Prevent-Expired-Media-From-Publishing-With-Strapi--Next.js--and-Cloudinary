@@ -4,7 +4,11 @@ import {
   type RightsPolicyResult,
 } from '@media-rights/rights-policy';
 
-import type { CloudinaryLocator, CloudinaryRightsAsset } from './cloudinary-assets';
+import type {
+  CloudinaryAccessWindow,
+  CloudinaryLocator,
+  CloudinaryRightsAsset,
+} from './cloudinary-assets';
 
 export type StrapiMediaFile = {
   provider?: string | null;
@@ -77,8 +81,12 @@ export async function runMediaRightsGate(options: {
   article: RightsManagedArticle;
   evaluatedAt?: Date;
   readAsset: (locator: CloudinaryLocator) => Promise<CloudinaryRightsAsset>;
+  applyAccessWindow: (
+    locator: CloudinaryLocator,
+    window: CloudinaryAccessWindow,
+  ) => Promise<void>;
 }): Promise<RightsGateAudit> {
-  const { article, readAsset, evaluatedAt } = options;
+  const { article, readAsset, applyAccessWindow, evaluatedAt } = options;
 
   if (!article.hero) {
     throw new MediaRightsGateError(
@@ -110,6 +118,19 @@ export async function runMediaRightsGate(options: {
       audit,
     );
   }
+
+  if (!result.licenseValidFrom || !result.licenseValidUntil) {
+    throw new MediaRightsGateError(
+      'Publishing blocked: the license window could not be converted to delivery access controls.',
+      'INVALID_DELIVERY_WINDOW',
+      audit,
+    );
+  }
+
+  await applyAccessWindow(locator, {
+    startsAt: result.licenseValidFrom,
+    endsAt: result.licenseValidUntil,
+  });
 
   return audit;
 }
