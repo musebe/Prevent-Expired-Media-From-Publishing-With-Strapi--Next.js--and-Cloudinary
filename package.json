@@ -8,8 +8,9 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run build --workspace=@media-rights/rights-policy && concurrently --kill-others --names CMS,WEB --prefix-colors magenta,cyan \"npm:dev:cms\" \"npm:dev:web\"",
-    "dev:cms": "npm run develop --workspace=cms",
+    "dev": "npm run build --workspace=@media-rights/rights-policy && npm run build --workspace=cms && concurrently --kill-others --names CMS,WEB --prefix-colors magenta,cyan \"npm:dev:cms\" \"npm:dev:web\"",
+    "dev:cms": "npm run start --workspace=cms",
+    "dev:cms:watch": "npm run develop --workspace=cms",
     "dev:web": "npm run dev --workspace=web",
     "build": "npm run build --workspace=@media-rights/rights-policy && npm run build --workspace=cms && npm run build --workspace=web",
     "cloudinary:setup": "npm run build --workspace=@media-rights/rights-policy && node --env-file-if-exists=.env.local scripts/provision-cloudinary-metadata.mjs",
